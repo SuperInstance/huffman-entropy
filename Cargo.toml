@@ -1,0 +1,11 @@
+[package]
+name = "huffman-entropy"
+version = "0.1.0"
+edition = "2021"
+description = "Huffman coding with optimal/adaptive variants, entropy calculation (Shannon, Renyi, Tsallis), Kraft inequality verification, and canonical Huffman codes"
+license = "MIT"
+repository = "https://github.com/SuperInstance/huffman-entropy"
+keywords = ["huffman", "entropy", "compression", "information-theory", "coding"]
+categories = ["algorithms", "compression", "data-structures"]
+
+[dev-dependencies]
