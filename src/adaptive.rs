@@ -47,7 +47,9 @@ impl AdaptiveHuffman {
             let mut found = false;
             for sym in 0..self.alphabet_size {
                 if let Some(code) = codes.get(sym) {
-                    if pos + code.len() <= bits.len() && &bits[pos..pos + code.len()] == code.as_slice() {
+                    if pos + code.len() <= bits.len()
+                        && &bits[pos..pos + code.len()] == code.as_slice()
+                    {
                         result.push(sym);
                         pos += code.len();
                         self.freq[sym] += 1;
@@ -89,14 +91,20 @@ impl AdaptiveHuffman {
         let total: u64 = self.freq.iter().sum();
         if total == 0 {
             // Assign equal-length codes
-            let bits = if self.alphabet_size <= 1 { 0 } else { self.alphabet_size.ilog2() as usize + 1 };
+            let bits = if self.alphabet_size <= 1 {
+                0
+            } else {
+                self.alphabet_size.ilog2() as usize + 1
+            };
             return (0..self.alphabet_size)
                 .map(|i| {
                     let mut code = Vec::new();
                     for b in (0..bits).rev() {
                         code.push(((i >> b) & 1) as u8);
                     }
-                    if code.is_empty() { code.push(0); }
+                    if code.is_empty() {
+                        code.push(0);
+                    }
                     code
                 })
                 .collect();
@@ -104,7 +112,9 @@ impl AdaptiveHuffman {
 
         // Build Huffman codes from current frequencies
         // Simple approach: assign shorter codes to higher frequency symbols
-        let mut indexed: Vec<(usize, u64)> = self.freq.iter()
+        let mut indexed: Vec<(usize, u64)> = self
+            .freq
+            .iter()
             .enumerate()
             .filter(|(_, &f)| f > 0 || total == 0)
             .map(|(i, &f)| (i, f.max(1)))
@@ -123,7 +133,11 @@ impl AdaptiveHuffman {
 
         // Assign codes: most frequent gets shortest
         let mut codes = vec![vec![]; self.alphabet_size];
-        let max_bits = if indexed.len() <= 1 { 1 } else { (indexed.len() as f64).log2().ceil() as usize };
+        let max_bits = if indexed.len() <= 1 {
+            1
+        } else {
+            (indexed.len() as f64).log2().ceil() as usize
+        };
 
         for (rank, &(sym, _)) in indexed.iter().enumerate() {
             let mut code = Vec::new();
@@ -133,7 +147,9 @@ impl AdaptiveHuffman {
                 r >>= 1;
             }
             code.reverse();
-            if code.is_empty() { code.push(0); }
+            if code.is_empty() {
+                code.push(0);
+            }
             codes[sym] = code;
         }
         codes

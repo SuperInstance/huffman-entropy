@@ -6,16 +6,16 @@
 //! (Shannon, Rényi, Tsallis), Kraft inequality verification, and canonical
 //! Huffman code construction.
 
-pub mod entropy;
-pub mod huffman;
 pub mod adaptive;
 pub mod canonical;
+pub mod entropy;
+pub mod huffman;
 pub mod kraft;
 
-pub use entropy::{shannon_entropy, renyi_entropy, tsallis_entropy, EntropyResult};
-pub use huffman::{HuffmanCode, HuffmanTree, build_huffman_tree};
 pub use adaptive::AdaptiveHuffman;
 pub use canonical::CanonicalHuffman;
+pub use entropy::{renyi_entropy, shannon_entropy, tsallis_entropy, EntropyResult};
+pub use huffman::{build_huffman_tree, HuffmanCode, HuffmanTree};
 pub use kraft::verify_kraft_inequality;
 
 #[cfg(test)]
@@ -68,7 +68,14 @@ mod tests {
 
     #[test]
     fn test_huffman_tree_basic() {
-        let symbols = vec![(b'a', 5), (b'b', 9), (b'c', 12), (b'd', 13), (b'e', 16), (b'f', 45)];
+        let symbols = vec![
+            (b'a', 5),
+            (b'b', 9),
+            (b'c', 12),
+            (b'd', 13),
+            (b'e', 16),
+            (b'f', 45),
+        ];
         let tree = build_huffman_tree(&symbols);
         let codes = tree.codes();
         assert_eq!(codes.len(), 6);
@@ -81,11 +88,19 @@ mod tests {
 
     #[test]
     fn test_huffman_roundtrip() {
-        let symbols = vec![(b'a', 5), (b'b', 9), (b'c', 12), (b'd', 13), (b'e', 16), (b'f', 45)];
+        let symbols = vec![
+            (b'a', 5),
+            (b'b', 9),
+            (b'c', 12),
+            (b'd', 13),
+            (b'e', 16),
+            (b'f', 45),
+        ];
         let tree = build_huffman_tree(&symbols);
         let codes = tree.codes();
         let msg = vec![b'f', b'f', b'e', b'd', b'c', b'b', b'a'];
-        let encoded: Vec<u8> = msg.iter()
+        let encoded: Vec<u8> = msg
+            .iter()
             .flat_map(|&s| codes.get(&s).unwrap().clone())
             .collect();
         let decoded = tree.decode(&encoded).unwrap();
@@ -139,7 +154,8 @@ mod tests {
         let code_lengths = vec![(b'a', 1), (b'b', 2), (b'c', 3), (b'd', 3)];
         let canon = CanonicalHuffman::from_lengths(&code_lengths);
         let msg = vec![b'a', b'b', b'c', b'd', b'a', b'a'];
-        let encoded: Vec<u8> = msg.iter()
+        let encoded: Vec<u8> = msg
+            .iter()
             .flat_map(|&s| canon.codes().get(&s).unwrap().clone())
             .collect();
         let decoded = canon.decode(&encoded).unwrap();

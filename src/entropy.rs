@@ -25,9 +25,12 @@ impl EntropyResult {
 
     /// Check if the entropy values are valid (non-negative, finite).
     pub fn is_valid(&self) -> bool {
-        self.shannon.is_finite() && self.shannon >= 0.0
-            && self.renyi_2.is_finite() && self.renyi_2 >= 0.0
-            && self.tsallis_2.is_finite() && self.tsallis_2 >= 0.0
+        self.shannon.is_finite()
+            && self.shannon >= 0.0
+            && self.renyi_2.is_finite()
+            && self.renyi_2 >= 0.0
+            && self.tsallis_2.is_finite()
+            && self.tsallis_2 >= 0.0
     }
 }
 
@@ -36,7 +39,8 @@ impl EntropyResult {
 /// # Panics
 /// Panics if any probability is negative.
 pub fn shannon_entropy(probs: &[f64]) -> f64 {
-    probs.iter()
+    probs
+        .iter()
         .filter(|&&p| p > 0.0)
         .map(|&p| {
             assert!(p >= 0.0, "probabilities must be non-negative");
@@ -52,7 +56,8 @@ pub fn renyi_entropy(probs: &[f64], alpha: f64) -> f64 {
     if (alpha - 1.0).abs() < 1e-10 {
         return shannon_entropy(probs);
     }
-    let sum: f64 = probs.iter()
+    let sum: f64 = probs
+        .iter()
         .filter(|&&p| p > 0.0)
         .map(|&p| p.powf(alpha))
         .sum();
@@ -69,9 +74,6 @@ pub fn tsallis_entropy(probs: &[f64], q: f64) -> f64 {
     if (q - 1.0).abs() < 1e-10 {
         return shannon_entropy(probs);
     }
-    let sum: f64 = probs.iter()
-        .filter(|&&p| p > 0.0)
-        .map(|&p| p.powf(q))
-        .sum();
+    let sum: f64 = probs.iter().filter(|&&p| p > 0.0).map(|&p| p.powf(q)).sum();
     (1.0 - sum) / (q - 1.0)
 }

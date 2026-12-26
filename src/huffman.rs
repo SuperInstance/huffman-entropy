@@ -2,14 +2,21 @@
 //!
 //! Builds optimal prefix-free codes from symbol frequencies.
 
-use std::collections::{BTreeMap, BinaryHeap};
 use std::cmp::Ordering;
+use std::collections::{BTreeMap, BinaryHeap};
 
 /// A node in the Huffman tree.
 #[derive(Debug, Clone)]
 pub enum Node {
-    Leaf { symbol: u8, weight: u64 },
-    Internal { left: Box<Node>, right: Box<Node>, weight: u64 },
+    Leaf {
+        symbol: u8,
+        weight: u64,
+    },
+    Internal {
+        left: Box<Node>,
+        right: Box<Node>,
+        weight: u64,
+    },
 }
 
 impl Node {
@@ -99,7 +106,11 @@ impl HuffmanTree {
             current = match current {
                 Node::Leaf { .. } => return None,
                 Node::Internal { left, right, .. } => {
-                    if bit == 0 { left } else { right }
+                    if bit == 0 {
+                        left
+                    } else {
+                        right
+                    }
                 }
             };
 
@@ -126,8 +137,12 @@ impl HuffmanTree {
 pub fn build_huffman_tree(symbols: &[(u8, u64)]) -> HuffmanTree {
     assert!(!symbols.is_empty(), "need at least one symbol");
 
-    let mut heap: BinaryHeap<Node> = symbols.iter()
-        .map(|&(s, w)| Node::Leaf { symbol: s, weight: w })
+    let mut heap: BinaryHeap<Node> = symbols
+        .iter()
+        .map(|&(s, w)| Node::Leaf {
+            symbol: s,
+            weight: w,
+        })
         .collect();
 
     if heap.len() == 1 {
@@ -135,7 +150,10 @@ pub fn build_huffman_tree(symbols: &[(u8, u64)]) -> HuffmanTree {
         return HuffmanTree {
             root: Node::Internal {
                 left: Box::new(node),
-                right: Box::new(Node::Leaf { symbol: 255, weight: 0 }),
+                right: Box::new(Node::Leaf {
+                    symbol: 255,
+                    weight: 0,
+                }),
                 weight: 0,
             },
         };
@@ -153,5 +171,7 @@ pub fn build_huffman_tree(symbols: &[(u8, u64)]) -> HuffmanTree {
         });
     }
 
-    HuffmanTree { root: heap.pop().unwrap() }
+    HuffmanTree {
+        root: heap.pop().unwrap(),
+    }
 }

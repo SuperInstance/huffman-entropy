@@ -7,7 +7,8 @@
 ///
 /// Returns `true` if Σ 2^(-l_i) ≤ 1.
 pub fn verify_kraft_inequality(code_lengths: &[usize]) -> bool {
-    let sum: f64 = code_lengths.iter()
+    let sum: f64 = code_lengths
+        .iter()
         .map(|&l| 2.0_f64.powi(-(l as i32)))
         .sum();
     sum <= 1.0 + 1e-10
@@ -15,7 +16,8 @@ pub fn verify_kraft_inequality(code_lengths: &[usize]) -> bool {
 
 /// Compute the Kraft sum Σ 2^(-l_i).
 pub fn kraft_sum(code_lengths: &[usize]) -> f64 {
-    code_lengths.iter()
+    code_lengths
+        .iter()
         .map(|&l| 2.0_f64.powi(-(l as i32)))
         .sum()
 }
@@ -24,9 +26,14 @@ pub fn kraft_sum(code_lengths: &[usize]) -> f64 {
 ///
 /// Uses a simple approach: assign length ⌈-log2(p)⌉ for each probability.
 pub fn optimal_lengths(probs: &[f64]) -> Vec<usize> {
-    probs.iter()
+    probs
+        .iter()
         .map(|&p| {
-            if p <= 0.0 { 0 } else { (-p.log2()).ceil() as usize }
+            if p <= 0.0 {
+                0
+            } else {
+                (-p.log2()).ceil() as usize
+            }
         })
         .collect()
 }

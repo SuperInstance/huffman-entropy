@@ -34,10 +34,7 @@ impl CanonicalHuffman {
             }
             code <<= len - prev_len;
 
-            let bits: Vec<u8> = (0..len)
-                .rev()
-                .map(|i| ((code >> i) & 1) as u8)
-                .collect();
+            let bits: Vec<u8> = (0..len).rev().map(|i| ((code >> i) & 1) as u8).collect();
 
             codes.insert(sym, bits.clone());
             decode_map.push((bits, sym));
@@ -60,7 +57,8 @@ impl CanonicalHuffman {
         while pos < bits.len() {
             let mut found = false;
             for (code, sym) in &self.decode_map {
-                if pos + code.len() <= bits.len() && &bits[pos..pos + code.len()] == code.as_slice() {
+                if pos + code.len() <= bits.len() && &bits[pos..pos + code.len()] == code.as_slice()
+                {
                     result.push(*sym);
                     pos += code.len();
                     found = true;
