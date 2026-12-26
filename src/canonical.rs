@@ -3,6 +3,7 @@
 //! Builds canonical Huffman codes from code length specifications,
 //! ensuring a unique and deterministic code assignment.
 
+use crate::HuffmanError;
 use std::collections::BTreeMap;
 
 /// A canonical Huffman code table.
@@ -18,30 +19,36 @@ impl CanonicalHuffman {
     /// Build canonical codes from (symbol, code_length) pairs.
     ///
     /// Assigns codes in canonical order: sorted by length, then by symbol value.
-    pub fn from_lengths(lengths: &[(u8, usize)]) -> Self {
+    /// Lengths must be 1 to 255 and satisfy the Kraft inequality.
+    pub fn from_lengths(lengths: &[(u8, usize)]) -> Result<Self, HuffmanError> {
         let mut sorted: Vec<(u8, usize)> = lengths.to_vec();
         sorted.sort_by(|a, b| a.1.cmp(&b.1).then(a.0.cmp(&b.0)));
 
         let mut codes = BTreeMap::new();
         let mut decode_map = Vec::new();
-
-        let mut code: u64 = 0;
-        let mut prev_len = 0usize;
+        let mut code: Vec<u8> = Vec::new();
 
         for &(sym, len) in &sorted {
-            if prev_len > 0 {
-                code += 1;
+            if len == 0 || len > 255 {
+                return Err(HuffmanError::BadLengths);
             }
-            code <<= len - prev_len;
-
-            let bits: Vec<u8> = (0..len).rev().map(|i| ((code >> i) & 1) as u8).collect();
-
-            codes.insert(sym, bits.clone());
-            decode_map.push((bits, sym));
-            prev_len = len;
+            if !decode_map.is_empty() {
+                // Add one. Running out of codes of this length is an error.
+                let zero = code
+                    .iter()
+                    .rposition(|&b| b == 0)
+                    .ok_or(HuffmanError::BadLengths)?;
+                code[zero] = 1;
+                code[zero + 1..].fill(0);
+            }
+            code.resize(len, 0);
+            if codes.insert(sym, code.clone()).is_some() {
+                return Err(HuffmanError::DuplicateSymbol);
+            }
+            decode_map.push((code.clone(), sym));
         }
 
-        Self { codes, decode_map }
+        Ok(Self { codes, decode_map })
     }
 
     /// Get the code table (symbol → bits).

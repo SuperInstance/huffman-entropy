@@ -2,8 +2,9 @@
 //!
 //! Builds optimal prefix-free codes from symbol frequencies.
 
+use crate::HuffmanError;
 use std::cmp::Ordering;
-use std::collections::{BTreeMap, BinaryHeap};
+use std::collections::{BTreeMap, BTreeSet, BinaryHeap};
 
 /// A node in the Huffman tree.
 #[derive(Debug, Clone)]
@@ -98,12 +99,18 @@ impl HuffmanTree {
     }
 
     /// Decode a bit sequence back to symbols.
+    /// `None` if a value is not 0 or 1, or the bits stop inside a code.
     pub fn decode(&self, bits: &[u8]) -> Option<Vec<u8>> {
         let mut result = Vec::new();
         let mut current = &self.root;
 
         for &bit in bits {
+            if bit > 1 {
+                return None;
+            }
             current = match current {
+                // A tree of one symbol: its code is a single 0.
+                Node::Leaf { .. } if bit == 0 => current,
                 Node::Leaf { .. } => return None,
                 Node::Internal { left, right, .. } => {
                     if bit == 0 {
@@ -120,22 +127,21 @@ impl HuffmanTree {
             }
         }
 
-        // If we ended exactly at a leaf (single symbol tree case)
-        if let Node::Leaf { .. } = current {
-            // handle single-symbol tree
-        }
-
-        if !matches!(current, Node::Leaf { .. }) && !result.is_empty() {
-            // We stopped in the middle of the tree — check if we're back at root
-        }
-
-        Some(result)
+        std::ptr::eq(current, &self.root).then_some(result)
     }
 }
 
 /// Build a Huffman tree from symbol-frequency pairs.
-pub fn build_huffman_tree(symbols: &[(u8, u64)]) -> HuffmanTree {
-    assert!(!symbols.is_empty(), "need at least one symbol");
+/// Symbols must be distinct, and the weights must sum to at most `u64::MAX`.
+pub fn build_huffman_tree(symbols: &[(u8, u64)]) -> Result<HuffmanTree, HuffmanError> {
+    let mut seen = BTreeSet::new();
+    if !symbols.iter().all(|&(s, _)| seen.insert(s)) {
+        return Err(HuffmanError::DuplicateSymbol);
+    }
+    symbols
+        .iter()
+        .try_fold(0u64, |total, &(_, w)| total.checked_add(w))
+        .ok_or(HuffmanError::TooLarge)?;
 
     let mut heap: BinaryHeap<Node> = symbols
         .iter()
@@ -145,33 +151,17 @@ pub fn build_huffman_tree(symbols: &[(u8, u64)]) -> HuffmanTree {
         })
         .collect();
 
-    if heap.len() == 1 {
-        let node = heap.pop().unwrap();
-        return HuffmanTree {
-            root: Node::Internal {
-                left: Box::new(node),
-                right: Box::new(Node::Leaf {
-                    symbol: 255,
-                    weight: 0,
-                }),
-                weight: 0,
-            },
-        };
-    }
-
     while heap.len() > 1 {
-        let a = heap.pop().unwrap();
-        let b = heap.pop().unwrap();
-        let wt_a = a.weight();
-        let wt_b = b.weight();
-        heap.push(Node::Internal {
-            left: Box::new(a),
-            right: Box::new(b),
-            weight: wt_a + wt_b,
-        });
+        if let (Some(a), Some(b)) = (heap.pop(), heap.pop()) {
+            let weight = a.weight() + b.weight();
+            heap.push(Node::Internal {
+                left: Box::new(a),
+                right: Box::new(b),
+                weight,
+            });
+        }
     }
 
-    HuffmanTree {
-        root: heap.pop().unwrap(),
-    }
+    let root = heap.pop().ok_or(HuffmanError::Empty)?;
+    Ok(HuffmanTree { root })
 }

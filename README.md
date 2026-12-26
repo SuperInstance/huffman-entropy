@@ -23,7 +23,7 @@ let h = shannon_entropy(&probs); // 2.0 bits
 
 // Build Huffman tree
 let symbols = vec![(b'a', 5), (b'b', 9), (b'c', 12), (b'd', 13)];
-let tree = build_huffman_tree(&symbols);
+let tree = build_huffman_tree(&symbols).unwrap();
 let codes = tree.codes();
 
 // Encode and decode
@@ -37,6 +37,17 @@ let decoded = tree.decode(&encoded).unwrap();
 let lengths = vec![1, 2, 3, 3];
 assert!(verify_kraft_inequality(&lengths));
 ```
+
+## Errors
+
+Bad input is refused. Building, coding and decoding return `HuffmanError` or `None`;
+the entropy functions return NaN for anything that is not a probability distribution,
+including an empty one. The adaptive coder rebuilds its tree after every symbol and
+limits alphabet size and total work.
+
+## Version history
+
+See CHANGELOG.md; published versions are on crates.io (see crates.io).
 
 ## License
 

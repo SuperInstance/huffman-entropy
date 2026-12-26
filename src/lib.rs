@@ -2,6 +2,9 @@
 //!
 //! A comprehensive library for Huffman coding and entropy calculation in pure Rust.
 //!
+//! Input that cannot be coded is a [`HuffmanError`]; entropies of something that is
+//! not a distribution are NaN.
+//!
 //! Provides optimal and adaptive Huffman coding, multiple entropy measures
 //! (Shannon, Rényi, Tsallis), Kraft inequality verification, and canonical
 //! Huffman code construction.
@@ -9,14 +12,20 @@
 pub mod adaptive;
 pub mod canonical;
 pub mod entropy;
+mod error;
 pub mod huffman;
 pub mod kraft;
 
 pub use adaptive::AdaptiveHuffman;
 pub use canonical::CanonicalHuffman;
 pub use entropy::{renyi_entropy, shannon_entropy, tsallis_entropy, EntropyResult};
+pub use error::HuffmanError;
 pub use huffman::{build_huffman_tree, HuffmanCode, HuffmanTree};
-pub use kraft::verify_kraft_inequality;
+pub use kraft::{optimal_lengths, verify_kraft_inequality};
+
+#[cfg(doctest)]
+#[doc = include_str!("../README.md")]
+struct ReadmeDoctests;
 
 #[cfg(test)]
 mod tests {
@@ -76,12 +85,12 @@ mod tests {
             (b'e', 16),
             (b'f', 45),
         ];
-        let tree = build_huffman_tree(&symbols);
+        let tree = build_huffman_tree(&symbols).unwrap();
         let codes = tree.codes();
         assert_eq!(codes.len(), 6);
         // Most frequent symbol should have shortest code
         let f_len = codes.get(&b'f').unwrap().len();
-        for (_, code) in &codes {
+        for code in codes.values() {
             assert!(code.len() >= f_len);
         }
     }
@@ -96,7 +105,7 @@ mod tests {
             (b'e', 16),
             (b'f', 45),
         ];
-        let tree = build_huffman_tree(&symbols);
+        let tree = build_huffman_tree(&symbols).unwrap();
         let codes = tree.codes();
         let msg = vec![b'f', b'f', b'e', b'd', b'c', b'b', b'a'];
         let encoded: Vec<u8> = msg
@@ -110,11 +119,11 @@ mod tests {
     #[test]
     fn test_huffman_two_symbols() {
         let symbols = vec![(0u8, 1), (1u8, 1)];
-        let tree = build_huffman_tree(&symbols);
+        let tree = build_huffman_tree(&symbols).unwrap();
         let codes = tree.codes();
         assert_eq!(codes.len(), 2);
         // Each should be 1 bit
-        for (_, code) in &codes {
+        for code in codes.values() {
             assert_eq!(code.len(), 1);
         }
     }
@@ -123,26 +132,26 @@ mod tests {
     fn test_adaptive_huffman_encode_decode() {
         let mut ah = AdaptiveHuffman::new(4);
         let msg = vec![0, 1, 2, 3, 0, 1, 2, 0, 1, 0];
-        let encoded = ah.encode(&msg);
+        let encoded = ah.encode(&msg).unwrap();
         let mut ah2 = AdaptiveHuffman::new(4);
         let decoded = ah2.decode(&encoded, msg.len());
-        assert_eq!(decoded, msg);
+        assert_eq!(decoded, Ok(msg));
     }
 
     #[test]
     fn test_adaptive_huffman_single_symbol() {
         let mut ah = AdaptiveHuffman::new(2);
         let msg = vec![0, 0, 0];
-        let encoded = ah.encode(&msg);
+        let encoded = ah.encode(&msg).unwrap();
         let mut ah2 = AdaptiveHuffman::new(2);
         let decoded = ah2.decode(&encoded, msg.len());
-        assert_eq!(decoded, msg);
+        assert_eq!(decoded, Ok(msg));
     }
 
     #[test]
     fn test_canonical_huffman() {
         let code_lengths = vec![(b'a', 2), (b'b', 2), (b'c', 3), (b'd', 3), (b'e', 3)];
-        let canon = CanonicalHuffman::from_lengths(&code_lengths);
+        let canon = CanonicalHuffman::from_lengths(&code_lengths).unwrap();
         let codes = canon.codes();
         // Verify canonical ordering: shorter codes are lexicographically smaller
         assert_eq!(codes[&b'a'], vec![0, 0]);
@@ -152,7 +161,7 @@ mod tests {
     #[test]
     fn test_canonical_roundtrip() {
         let code_lengths = vec![(b'a', 1), (b'b', 2), (b'c', 3), (b'd', 3)];
-        let canon = CanonicalHuffman::from_lengths(&code_lengths);
+        let canon = CanonicalHuffman::from_lengths(&code_lengths).unwrap();
         let msg = vec![b'a', b'b', b'c', b'd', b'a', b'a'];
         let encoded: Vec<u8> = msg
             .iter()
