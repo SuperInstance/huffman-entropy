@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1
+
+Hardening release: version 0.2.0->0.2.1; README install snippet version synced; README related-crates cross-links; CI: fmt + clippy --all-targets + timeout/concurrency caps.
+
 ## 0.2.0
 
 - The adaptive coder now builds Huffman codes from the counts seen so far; before, every

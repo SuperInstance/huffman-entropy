@@ -10,7 +10,7 @@ Or in `Cargo.toml`:
 
 ```toml
 [dependencies]
-huffman-entropy = "0.2.0"
+huffman-entropy = "0.2.1"
 ```
 
 Docs: https://docs.rs/huffman-entropy · crates.io: https://crates.io/crates/huffman-entropy
@@ -63,6 +63,11 @@ limits alphabet size and total work.
 ## Version history
 
 See CHANGELOG.md; published versions are on crates.io (see crates.io).
+
+## Related crates
+
+- [lau-information-geometry](https://crates.io/crates/lau-information-geometry) — Fisher information, natural gradient and exponential families; geodesics and Fisher-Rao distance for the 1-D normal family only
+- [ternary-tensor](https://crates.io/crates/ternary-tensor) — Tensor operations for ternary multi-dimensional arrays
 
 ## License
 
