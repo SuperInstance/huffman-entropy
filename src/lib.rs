@@ -9,6 +9,7 @@
 //! (Shannon, Rényi, Tsallis), Kraft inequality verification, and canonical
 //! Huffman code construction.
 
+#![forbid(unsafe_code)]
 pub mod adaptive;
 pub mod canonical;
 pub mod entropy;
