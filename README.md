@@ -1,5 +1,20 @@
 # huffman-entropy
 
+## Install
+
+```sh
+cargo add huffman-entropy
+```
+
+Or in `Cargo.toml`:
+
+```toml
+[dependencies]
+huffman-entropy = "0.2.0"
+```
+
+Docs: https://docs.rs/huffman-entropy · crates.io: https://crates.io/crates/huffman-entropy
+
 Huffman coding with optimal/adaptive variants, entropy calculation (Shannon, Rényi, Tsallis), Kraft inequality verification, and canonical Huffman codes — all in pure Rust with no external dependencies.
 
 ## Features
